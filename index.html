@@ -339,6 +339,84 @@
     }
     .transcript-note strong { color: var(--ink); }
 
+    /* ═══════════════ CERTIFICATES ═══════════════ */
+    .certs-section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem; font-style: italic;
+      margin: 3rem 0 1.5rem;
+    }
+
+    .cert-tabs {
+      display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 2rem;
+    }
+    .cert-tab {
+      padding: 0.45rem 1.1rem; border-radius: 100px;
+      font-size: 0.8rem; font-weight: 500; cursor: pointer;
+      border: 1.5px solid var(--line); background: var(--white);
+      color: var(--muted); transition: all 0.2s;
+    }
+    .cert-tab.active { background: var(--ink); color: var(--white); border-color: var(--ink); }
+    .cert-tab:hover:not(.active) { border-color: var(--ink); color: var(--ink); }
+
+    .cert-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .cert-card {
+      background: var(--white); border: 1.5px solid var(--line);
+      border-radius: var(--radius); overflow: hidden;
+      transition: transform 0.22s, box-shadow 0.22s, border-color 0.22s;
+    }
+    .cert-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+      border-color: var(--accent);
+    }
+
+    .cert-card-thumb {
+      height: 160px; overflow: hidden; background: var(--soft);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .cert-card-thumb img {
+      width: 100%; height: 100%; object-fit: contain; display: block;
+    }
+    .cert-card-thumb .cert-placeholder {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 0.5rem; color: var(--muted); font-size: 0.75rem;
+      letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.5;
+    }
+    .cert-card-thumb .cert-placeholder svg { width: 36px; height: 36px; }
+
+    .cert-card-body { padding: 1.2rem 1.3rem; }
+    .cert-card-name { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .cert-card-issuer { font-size: 0.78rem; color: var(--accent2); font-weight: 500; margin-bottom: 0.15rem; }
+    .cert-card-date { font-size: 0.73rem; color: var(--muted); margin-bottom: 1rem; }
+    .cert-card-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+
+    .cert-btn {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.35rem 0.9rem; border-radius: 100px;
+      font-size: 0.75rem; font-weight: 500; text-decoration: none;
+      transition: all 0.18s; border: 1.5px solid var(--line); color: var(--ink);
+    }
+    .cert-btn:hover { background: var(--ink); color: var(--white); border-color: var(--ink); }
+    .cert-btn.primary { background: var(--ink); color: var(--white); border-color: var(--ink); }
+    .cert-btn.primary:hover { background: var(--accent); border-color: var(--accent); }
+
+    /* add-cert card */
+    .cert-add-card {
+      border: 2px dashed var(--line); border-radius: var(--radius);
+      min-height: 240px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 0.6rem;
+      color: var(--muted); font-size: 0.82rem; text-align: center;
+      padding: 1.5rem; transition: border-color 0.2s;
+    }
+    .cert-add-card:hover { border-color: var(--accent); color: var(--accent); }
+    .cert-add-card svg { width: 32px; height: 32px; opacity: 0.4; }
+    .cert-add-card p { font-size: 0.75rem; line-height: 1.5; opacity: 0.6; }
+
     /* ═══════════════ CONTACT ═══════════════ */
     .contact-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 5rem; align-items: center; }
     .contact-big {
@@ -722,8 +800,93 @@
     <div class="ack-card reveal" style="transition-delay:0.1s"><div class="ack-icon">🤝</div><div><div class="ack-name">Welcome Desk Ambassador</div><div class="ack-sub">George Brown College · Jan 2026 – Present</div></div></div>
     <div class="ack-card reveal" style="transition-delay:0.15s"><div class="ack-icon">👑</div><div><div class="ack-name">Student Council President</div><div class="ack-sub">Shahrak e Safaa Girls HS · 2018</div></div></div>
   </div>
-  <div class="transcript-note reveal">
-    📎 <strong>Transcripts & Letters of Recommendation</strong> are available upon request. Reach out via the contact section below and I'll be happy to share them.
+  <!-- ── CERTIFICATES & TRANSCRIPTS ── -->
+  <p class="certs-section-title reveal">Certificates <em>&</em> Transcripts</p>
+
+  <!-- Filter Tabs -->
+  <div class="cert-tabs reveal">
+    <button class="cert-tab active" onclick="filterCerts('all', this)">All</button>
+    <button class="cert-tab" onclick="filterCerts('certificate', this)">Certificates</button>
+    <button class="cert-tab" onclick="filterCerts('transcript', this)">Transcripts</button>
+    <button class="cert-tab" onclick="filterCerts('award', this)">Awards</button>
+  </div>
+
+  <div class="cert-grid" id="certGrid">
+
+    <!-- ══════════════════════════════════════════
+         HOW TO ADD YOUR CERTIFICATES:
+         1. Upload your file (PDF or image) to the repo
+         2. Copy one of the cert-card blocks below
+         3. Update: cert-card-name, cert-card-issuer, cert-card-date
+         4. Set data-type to: "certificate", "transcript", or "award"
+         5. Update the href in cert-btn to your file name
+         6. If it's an image, add <img src="yourfile.jpg"/> inside cert-card-thumb
+            (remove the cert-placeholder div)
+         ══════════════════════════════════════════ -->
+
+    <!-- CERTIFICATE 1 — KPMG Internship -->
+    <div class="cert-card reveal" data-type="transcript">
+      <div class="cert-card-thumb">
+        <!-- Replace this with: -->
+         <img src="uni-certificate.png" alt="uni-certificate"/> 
+     
+      </div>
+      <div class="cert-card-body">
+        <div class="cert-card-name"> Undergrtuate Transcript</div>
+        <div class="cert-card-issuer">Islamic Republic of Afghanistan</div>
+        <div class="cert-card-date">Mar 2024</div>
+        <div class="cert-card-actions">
+          <!-- Update href to your actual file name -->
+          <a href="Uni_Transcript.pdf" target="_blank" class="cert-btn primary">📄 View PDF</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- CERTIFICATE 2 — Hexaverse Internship -->
+    <div class="cert-card reveal" data-type="certificate" style="transition-delay:0.05s">
+      <div class="cert-card-thumb">
+        <!-- Replace this with: -->
+         <img src="certificate-3.png" alt="She Codes Certificate"/> 
+      </div>
+      <div class="cert-card-body">
+        <div class="cert-card-name">Introduction to Coding Certificate</div>
+        <div class="cert-card-issuer">She Codes</div>
+        <div class="cert-card-date">Dec 2023</div>
+        <div class="cert-card-actions">
+          <a href="certificate-3.png" target="_blank" class="cert-btn primary">📄 View PDF</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRANSCRIPT — George Brown -->
+    <div class="cert-card reveal" data-type="certificate" style="transition-delay:0.1s">
+      <div class="cert-card-thumb">
+        <!-- Replace this with: <img src="transcript-gbc.jpg" alt="GBC Transcript"/> -->
+        
+          <img src="cyber-certificate copy.png" alt="cyber certificate"/>
+        
+      </div>
+      <div class="cert-card-body">
+        <div class="cert-card-name">cybersecurity at Work certificate</div>
+        <div class="cert-card-issuer">Linkdine Learning</div>
+        <div class="cert-card-date">Nov 2025</div>
+        <div class="cert-card-actions">
+          <a href="certificate-1.pdf" target="_blank" class="cert-btn primary">📄 View PDF</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD MORE CARD — prompt to add more -->
+    <!-- <div class="cert-add-card reveal" style="transition-delay:0.15s">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="16"/>
+        <line x1="8" y1="12" x2="16" y2="12"/>
+      </svg>
+      <strong style="color:var(--ink)">Add More Certificates</strong>
+      <p>Copy a cert-card block in the HTML<br/>and update the name, file, and type</p>
+    </div> -->
+
   </div>
 </section>
 
@@ -743,11 +906,11 @@
       <a href="https://github.com/basira865" target="_blank" class="contact-item">
         <span class="ci-icon">🐙</span><div><div class="ci-main">GitHub</div><div class="ci-sub">github.com/basira865</div></div>
       </a>
-      <a href="https://linkedin.com" target="_blank" class="contact-item">
+      <a href="https://www.linkedin.com/in/basira-zaki" target="_blank" class="contact-item">
         <span class="ci-icon">💼</span><div><div class="ci-main">LinkedIn</div><div class="ci-sub">Connect with me on LinkedIn</div></div>
       </a>
       <a href="mailto:basira@email.com" class="contact-item">
-        <span class="ci-icon">✉️</span><div><div class="ci-main">Email</div><div class="ci-sub">basira@email.com</div></div>
+        <span class="ci-icon">✉️</span><div><div class="ci-main">Email</div><div class="ci-sub">basirazaki305@gmail.com</div></div>
       </a>
       <a href="https://basira865.github.io" target="_blank" class="contact-item">
         <span class="ci-icon">🌐</span><div><div class="ci-main">Portfolio</div><div class="ci-sub">basira865.github.io</div></div>
@@ -770,11 +933,20 @@
   ham.addEventListener('click', () => navLinks.classList.toggle('open'));
   navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
 
-  // Scroll reveal — trigger immediately for elements already in view
+  // Scroll reveal
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); });
   }, { threshold: 0.07 });
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Certificate filter tabs
+  function filterCerts(type, btn) {
+    document.querySelectorAll('.cert-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('#certGrid .cert-card').forEach(card => {
+      card.style.display = (type === 'all' || card.dataset.type === type) ? '' : 'none';
+    });
+  }
 </script>
 </body>
 </html>
